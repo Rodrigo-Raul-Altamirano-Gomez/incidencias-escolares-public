@@ -1,76 +1,90 @@
-# Incidencias escolares
+# Sistema de Convivencia e Incidencias Escolares
 
-Aplicación web para registrar incidencias, atenciones y asistencia. Documentación en [docs](docs/01-vision.md). Guía para el personal: [docs/05-guia.md](docs/05-guia.md).
+Aplicación web para la gestión integral de la convivencia escolar, incidencias disciplinarias, protección del estudiante y control diario de asistencia en instituciones educativas de nivel secundario (Perú), alineada con los lineamientos del **DS N.° 021-2026-MINEDU**.
+
+Está diseñada para reemplazar registros dispersos en papel o cuadernos de ocurrencias por un flujo ágil, móvil y sin burocracia innecesaria, cuidando la privacidad de los datos personales de menores.
+
+---
+
+## Funcionalidades principales
+
+- **Registro ágil de incidencias (multi-tipo):** catálogo configurable separado en *Disciplina* (leves, graves, muy graves) y *Protección y bienestar* (no cuentan como faltas del afectado). Permite marcar varios tipos a la vez, señalar duda de gravedad para dirimencia del Comité, seleccionar participantes filtrando por **grado y sección** (lista completa del salón) y registrar **medida inmediata + cierre en un solo paso** para faltas leves.
+- **Expedientes de atención y línea de tiempo:** agrupación de incidencias relacionadas, indicadores de plazos (`24 h`, `3 días` de dirimencia, `5 días` de reconsideración), actuaciones estructuradas filtradas según rol, **sugerencia orientativa de medidas** según gravedad e historial, y control de debido proceso en medidas sancionadoras.
+- **Asistencia diaria y tardanzas en puerta:** pase de lista por sección (asume presentes y marca excepciones), registro rápido en la entrada con contador de tardanzas del **bimestre vigente**, aviso preventivo a la 3.ª tardanza y alerta normativa desde la 4.ª, más matriz mensual para SIAGIE.
+- **Alertas normativas y resumen de conducta:** detección automática de reincidencias por bimestre y año escolar, y tabla bimestral de conducta por estudiante (tardanzas, faltas, medidas correctivas, sanciones y reconocimientos).
+- **Impresión formal A4 con resguardo selectivo:** generación de actas con 4 recuadros de firma y selector para entregar copia a apoderados ocultando automáticamente la identidad de otros estudiantes involucrados.
+- **Estadísticas agregadas y auditoría:** cifras y gráficos por año, bimestre, mes, ámbito, gravedad, medidas aplicadas y aula (sin datos nominales), bitácora completa de accesos y modificaciones, importación desde Excel (`.xlsx`), calendario de bimestres y anonimización de egresados tras 5 años.
+
+## Roles y control de acceso
+
+- **Docente / Tutor:** registra incidencias, gestiona y cierra sus propias faltas leves e imprime copias.
+- **Auxiliar de educación:** pasa asistencia diaria, registra tardanzas en puerta y consulta matrices mensuales.
+- **TOE:** atiende casos graves y urgentes, abre expedientes, gestiona alertas, perfiles, anotaciones y estadísticas.
+- **Directivo:** consulta estadísticas agregadas.
+- **Director:** interviene en casos graves y muy graves, dicta medidas sancionadoras, consulta estadísticas, perfiles, asistencia y bitácora.
+- **Comité de Gestión del Bienestar:** atiende casos muy graves, dirimencias de gravedad y suplencias por conflicto de interés.
+- **Administración:** importa matrícula y nómina desde Excel, configura bimestres y tipos de incidencia, otorga accesos y ejecuta anonimizaciones (sin acceso a relatos de incidencias).
+
+En todo el sistema rige **conflicto de interés**: quien participa en un caso (salvo como testigo) no puede verlo, gestionarlo ni recibir sus avisos.
+
+## Stack tecnológico
+
+- **Frontend y Backend:** Next.js 16 (App Router, Server Actions), React 19, TypeScript, Tailwind CSS 4
+- **Base de datos:** PostgreSQL 18 + Drizzle ORM (Neon en producción; PGlite en pruebas)
+- **Autenticación y validación:** Better Auth (Google OAuth) + Zod 4
+- **Pruebas:** Vitest + PGlite (`190` pruebas automatizadas de permisos, negocio, asistencia, anonimización, conducta e impresión)
+
+## Documentación
+
+- [Visión del producto](docs/01-vision.md)
+- [Especificación de requisitos (ERS)](docs/02-ers.md)
+- [Diseño técnico](docs/03-diseno-tecnico.md)
+- [Plan de implementación](docs/04-plan-implementacion.md)
+- [Guía de uso para el personal](docs/05-guia.md)
+
+---
 
 ## Trabajar en tu equipo
 
-Necesitas Node 22 o superior y PostgreSQL.
+Necesitas Node 22 o superior y PostgreSQL 18.
 
 1. `npm install`
-2. `npm run bd:iniciar` crea la base de datos local. Después, `npm run dev` la enciende solo.
-3. Completar `.env.local`.
+2. `npm run bd:iniciar` crea e inicia la base de datos local (puerto `5433`). Después, `npm run dev` la enciende solo.
+3. Copiar `.env.example` a `.env.local` y completar las variables.
 4. `npm run bd:migrar`
 5. `npm run crear-admin -- tu.correo@gmail.com "APELLIDOS Nombres"`
-6. `npm run dev` y abrir http://localhost:3000. En Windows basta con doble clic en `Iniciar.cmd`.
+6. `npm run dev` y abrir `http://localhost:3000`. En Windows basta con doble clic en `Iniciar.cmd`.
 
 | Comando | Para qué |
 |---|---|
-| `npm run comprobar` | Estilo, tipos y pruebas. Ejecutar antes de publicar |
-| `npm run bd:generar` | Crear la migración tras cambiar `src/db/esquema.ts` |
-| `npm run bd:migrar` | Aplicar las migraciones |
+| `npm run comprobar` | Estilo (ESLint), tipos (TypeScript) y pruebas (Vitest) |
+| `npm run bd:generar` | Generar migración tras cambiar `src/db/esquema.ts` |
+| `npm run bd:migrar` | Aplicar migraciones pendientes |
 
-## Puesta en marcha
+## Puesta en marcha en la nube
 
-Todo se crea con la cuenta de Google del colegio, con verificación en dos pasos.
+**1. Base de datos.** En [Neon](https://neon.com), crear un proyecto PostgreSQL 18 y guardar la URL *pooled* (para la aplicación) y la directa (para migrar).
 
-**1. Base de datos.** En [Neon](https://neon.com), crear un proyecto con PostgreSQL 18 en la región *AWS US East (N. Virginia)*. Guardar dos direcciones de conexión: la *pooled* (para la aplicación) y la directa (para migrar y copiar).
+**2. Ingreso con Google.** En [Google Cloud](https://console.cloud.google.com), configurar la pantalla de consentimiento y crear credenciales OAuth de tipo *Aplicación web* con URI de redirección `https://TU_DOMINIO/api/auth/callback/google` (y `http://localhost:3000/api/auth/callback/google` en local).
 
-**2. Ingreso con Google.** En [Google Cloud](https://console.cloud.google.com), crear un proyecto y en *APIs y servicios*:
-- Pantalla de consentimiento: tipo *Externo*, publicada en producción.
-- Credenciales → ID de cliente OAuth → *Aplicación web*. URI de redirección: `https://DIRECCIÓN/api/auth/callback/google`, y `http://localhost:3000/api/auth/callback/google` para desarrollo.
+**3. Aplicación.** Desplegar con el `Dockerfile` (por ejemplo en [Render](https://render.com)), configurando las variables de `.env.example` con `BETTER_AUTH_URL` apuntando a tu dominio.
 
-**3. Aplicación.** En [Render](https://render.com), crear un *Web Service* gratuito desde este repositorio, con el `Dockerfile` y la región *Virginia*. Variables: las de `.env.example`, con `BETTER_AUTH_URL` igual a la dirección que asigne Render. Cada cambio en `main` se publica solo. El plan gratuito bloquea el correo directo (SMTP): los avisos salen por el paso 6.
-
-**4. Tablas y primer administrador.** Desde tu equipo, en PowerShell, con la dirección directa de Neon:
+**4. Tablas y primer administrador.** En PowerShell, usando la URL directa de PostgreSQL:
 
 ```powershell
-$env:DATABASE_URL = "DIRECCIÓN_DIRECTA"; npm run bd:migrar; npm run crear-admin -- correo@gmail.com "APELLIDOS Nombres"; Remove-Item Env:DATABASE_URL
+$env:DATABASE_URL = "DIRECCION_DIRECTA"; npm run bd:migrar; npm run crear-admin -- correo@gmail.com "APELLIDOS Nombres"; Remove-Item Env:DATABASE_URL
 ```
 
-**5. Copias.** En GitHub, *Settings → Secrets and variables → Actions*, crear el secreto `DATABASE_URL` con la dirección directa de Neon. Las copias quedan en la pestaña *Actions* y se borran a las 6 semanas. El repositorio debe ser privado.
+**5. Avisos por correo (opcional).** Si el alojamiento bloquea SMTP saliente, los avisos de casos graves/urgentes pueden enviarse mediante un relé HTTPS en Google Apps Script (`CORREO_RELE` y `CORREO_CLAVE`):
 
-Lanzar *Copia semanal* a mano una vez para comprobarla.
-
-**6. Avisos por correo.** Los envía la cuenta de Google del colegio con un pequeño Apps Script, por HTTPS, que Render no bloquea. El correo lleva solo el código, la gravedad y el enlace.
-
-1. Con la cuenta del colegio, en [script.google.com](https://script.google.com), crear un proyecto *Avisos incidencias* y pegar:
-
-   ```js
-   function doPost(e) {
-     const aviso = JSON.parse(e.postData.contents);
-     const clave = PropertiesService.getScriptProperties().getProperty("CLAVE");
-     if (!clave || aviso.clave !== clave) return ContentService.createTextOutput("no");
-     aviso.para.forEach((correo) =>
-       MailApp.sendEmail(correo, aviso.asunto, aviso.cuerpo, { name: "Incidencias escolares" }),
-     );
-     return ContentService.createTextOutput("ok");
-   }
-   ```
-
-2. *Configuración del proyecto → Propiedades de la secuencia de comandos*: agregar `CLAVE` con una clave larga inventada.
-3. *Implementar → Nueva implementación → Aplicación web*, ejecutar como *Yo*, acceso *Cualquier usuario*. Autorizar y copiar la dirección que termina en `/exec`.
-4. En Render, `CORREO_RELE` con esa dirección y `CORREO_CLAVE` con la misma clave.
-5. Registrar una incidencia grave de prueba, comprobar que llega el aviso y anularla.
-
-Una cuenta gratuita de Google envía hasta 100 avisos al día; una de Google Workspace, 1500.
-
-## Restaurar una copia
-
-Probarlo cada 6 meses. Descargar la última copia desde *Actions* y:
-
-```powershell
-createdb -U postgres prueba_copia
-pg_restore -U postgres --no-owner -d prueba_copia copia.dump
+```js
+function doPost(e) {
+  const aviso = JSON.parse(e.postData.contents);
+  const clave = PropertiesService.getScriptProperties().getProperty("CLAVE");
+  if (!clave || aviso.clave !== clave) return ContentService.createTextOutput("no");
+  aviso.para.forEach((correo) =>
+    MailApp.sendEmail(correo, aviso.asunto, aviso.cuerpo, { name: "Incidencias escolares" }),
+  );
+  return ContentService.createTextOutput("ok");
+}
 ```
-
-Comparar la cantidad de registros con la aplicación. Para recuperar producción, se hace igual sobre una base nueva de Neon y se cambia `DATABASE_URL` en Render.
