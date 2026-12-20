@@ -1,0 +1,48 @@
+{
+  "name": "incidencias-escolares",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/bd-local.mjs && next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "comprobar": "npm run lint && npm run typecheck && npm test",
+    "bd:generar": "drizzle-kit generate",
+    "bd:migrar": "drizzle-kit migrate",
+    "crear-admin": "tsx scripts/crear-admin.mts",
+    "bd:iniciar": "node scripts/bd-local.mjs"
+  },
+  "dependencies": {
+    "better-auth": "^1.7.30",
+    "drizzle-orm": "^0.45.4",
+    "next": "16.5.1",
+    "nodemailer": "^10.6.7",
+    "pg": "^8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "read-excel-file": "^9.3.27",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^26.6.12",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "tailwindcss": "4.3.3",
+    "tsx": "^4.23.16",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

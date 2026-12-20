@@ -1,0 +1,23 @@
+# Datos reales de personas: nunca entran al repositorio
+*.xlsx
+*.xls
+*.csv
+
+# Claves
+.env*
+!.env.example
+
+# Generados
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+coverage/
+*.log
+.DS_Store
+
+# Base de datos local
+.postgres/
+.clave.tmp
+.postgres.log

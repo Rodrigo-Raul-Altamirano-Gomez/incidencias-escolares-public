@@ -1,0 +1,1 @@
+ALTER TABLE "persona" ADD COLUMN "anonimizada_en" timestamp with time zone;
